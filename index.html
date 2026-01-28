@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receio</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+
+/* TRANSIÇÕES */
+.fade {
+  transition: opacity 1.5s ease;
+}
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* CENTRALIZAÇÃO */
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* BOTÃO */
+button {
+  padding: 14px 28px;
+  font-size: 22px;
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+  cursor: pointer;
+}
+
+/* NAVEGAÇÃO */
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 38px;
+  color: white;
+  cursor: pointer;
+  user-select: none;
+}
+#left { left: 15px; }
+#right { right: 15px; }
+
+/* LIVRO */
+#book {
+  position: relative;
+  width: 100vw;
+  max-width: 900px;
+}
+#book img {
+  width: 100%;
+  height: auto;
+}
+
+/* TEXTO NAS PÁGINAS */
+.page {
+  position: absolute;
+  top: 22%;
+  width: 28%;
+  height: 52%;
+  padding: 10px;
+  font-size: clamp(14px, 2.8vw, 18px);
+  line-height: 1.55;
+  color: #b00000;
+  text-shadow: 0 0 6px rgba(176,0,0,0.6);
+  overflow: hidden;
+}
+
+/* POSIÇÃO EXATA NA ÁREA BRANCA */
+#leftPage {
+  left: 16%;
+}
+#rightPage {
+  right: 16%;
+}
+
+/* INTRO IMAGENS */
+img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* MOBILE FINO */
+@media (max-width: 600px) {
+  .page {
+    top: 24%;
+    width: 30%;
+    font-size: 14px;
+  }
+  #leftPage { left: 14%; }
+  #rightPage { right: 14%; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INÍCIO -->
+<div id="start" class="center fade">
+  <button onclick="startExperience()">???</button>
+</div>
+
+<audio id="music" src="musica.mp3"></audio>
+
+<!-- INTRO -->
+<div id="intro" class="center hidden fade">
+  <span id="left" class="nav" onclick="prevIntro()">←</span>
+  <img id="introImg">
+  <span id="right" class="nav" onclick="nextIntro()">→</span>
+</div>
+
+<!-- LIVRO -->
+<div id="book" class="center hidden fade">
+  <img src="livro.png">
+  <div id="leftPage" class="page"></div>
+  <div id="rightPage" class="page"></div>
+  <span id="right" class="nav" onclick="nextText()">→</span>
+</div>
+
+<!-- FINAIS -->
+<div id="final" class="center hidden fade">
+  <img id="finalImg">
+</div>
+
+<script>
+const intros = ["1.png","2.png","3.png","4.png"];
+let introIndex = 0;
+
+const texts = [
+  ["receio que o tempo não foi gentil com a menininha que já sonhou com teatros e em cantar.",
+   "receio que a maldade das pessoas tentou ofuscar a pequena e exímia poeta de contos líricos e de palavras afiadas que se ascendeu nela."],
+
+  ["receio que muito das vezes, essa pequena demoliu a sua própria confiança quanto as pessoas que ela mais tinha zelo.",
+   "receio que o sorriso enorme que essa menina prostrava com maior frequência acabou se esvaindo em uma dura realidade."],
+
+  ["receio que essa menina teve que cair mais vezes hoje do que antigamente, e receio que tudo está um pouco mais pesado.",
+   "receio que as cores de tudo não parecem mais tão vividas pra ela, quando em sua época ela na verdade mais enxergava colorido."],
+
+  ["mas essa menininha não está morta. assim como os seus sonhos.",
+   "essa menina, ela não deixou de acreditar no reino, só aprendeu que antes de colocar a tiara, precisaria reconstruir o castelo por dentro."],
+
+  ["e o fogo nos seus olhos mesmo quando cansados, ainda carrega poesia nas mãos, mesmo quando feridas.",
+   "e essa menininha mesmo ferida no dia a dia, ainda continua orgulhando muita gente."]
+];
+
+let textIndex = 0;
+let typing = false;
+
+/* START */
+function startExperience() {
+  music.play();
+  start.classList.add("hidden");
+  setTimeout(() => {
+    intro.classList.remove("hidden");
+    introImg.src = intros[0];
+  }, 1500);
+}
+
+/* INTRO */
+function nextIntro() {
+  introIndex++;
+  if (introIndex < intros.length) {
+    introImg.src = intros[introIndex];
+  } else {
+    intro.classList.add("hidden");
+    setTimeout(() => {
+      book.classList.remove("hidden");
+      typeText();
+    }, 1500);
+  }
+}
+function prevIntro() {
+  if (introIndex > 0) {
+    introIndex--;
+    introImg.src = intros[introIndex];
+  }
+}
+
+/* TEXTO */
+function typeText() {
+  if (typing) return;
+  typing = true;
+  leftPage.innerHTML = "";
+  rightPage.innerHTML = "";
+
+  typeLine(texts[textIndex][0], leftPage, () => {
+    typeLine(texts[textIndex][1], rightPage, () => {
+      typing = false;
+    });
+  });
+}
+
+function typeLine(text, el, done) {
+  let i = 0;
+  const interval = setInterval(() => {
+    el.innerHTML += text[i];
+    i++;
+    if (i >= text.length) {
+      clearInterval(interval);
+      done();
+    }
+  }, 45);
+}
+
+function nextText() {
+  if (typing) return;
+  textIndex++;
+  if (textIndex < texts.length) {
+    typeText();
+  } else {
+    book.classList.add("hidden");
+    setTimeout(showFinal, 1500);
+  }
+}
+
+/* FINAIS */
+const finals = ["5.png","6.png","7.png"];
+let finalIndex = 0;
+
+function showFinal() {
+  final.classList.remove("hidden");
+  finalImg.src = finals[0];
+  setInterval(() => {
+    finalIndex++;
+    if (finalIndex < finals.length) {
+      finalImg.src = finals[finalIndex];
+    }
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
